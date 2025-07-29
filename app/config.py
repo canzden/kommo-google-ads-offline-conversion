@@ -79,8 +79,9 @@ def load_config():
             "phone": int(os.getenv("KOMMO_PHONE_FIELD_ID")),
             "email": int(os.getenv("KOMMO_EMAIL_FIELD_ID")),
             "appointment_time": int(
-                os.getenv("KOMMO_APPOINTMET_TIME_FIELD_ID")
+                os.getenv("KOMMO_APPOINTMENT_TIME_FIELD_ID")
             ),
+            "country": int(os.getenv("KOMMO_COUNTRY_FIELD_ID")),
         },
         salesbot_ids={
             "next_day_salesbot_id": int(os.getenv("KOMMO_1DAY_SALESBOT_ID")),

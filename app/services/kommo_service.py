@@ -200,7 +200,6 @@ class KommoService:
         gbraid=None,
         page_path="/",
         appointment_time=None,
-        lang_fields=None,
         country_field=None,
     ):
         """Updates Kommo lead entities custom fields."""
