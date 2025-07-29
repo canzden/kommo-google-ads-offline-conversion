@@ -81,7 +81,6 @@ def lambda_handler(event, context):
                     lead_id=extract_incoming_lead_id(event),
                 )
 
-            custom_fields = {key: True for key in custom_fields}
             return update_lead_handler(
                 conversion_type=conversion_type,
                 event=event,
