@@ -216,7 +216,7 @@ class KommoService:
             ),
             "country": (
                 logic.CountryDetector.detect_country(
-                    self._get_contact_data(lead_id).get("phone", "")
+                    self.get_contact_info(lead_id).get("phone", "")
                 )
                 if country_field
                 else None
