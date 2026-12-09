@@ -1,17 +1,15 @@
-import time
-import json
-import os
-import logging
-import boto3
 import base64
-
 from datetime import datetime, timedelta
-from boto3.dynamodb.conditions import Key, Attr
-from services.google_ads_service import GoogleAdsService
+import json
+import logging
+import os
 from urllib.parse import parse_qsl, unquote
 
-import services
+import boto3
+from boto3.dynamodb.conditions import Attr, Key
 import config
+import services
+from services.google_ads_service import GoogleAdsService
 
 # .env constants
 TABLE_PREFIX = os.getenv("TABLE_PREFIX", "default")
@@ -19,7 +17,7 @@ CLICK_LOG_TTL_MINUTES = int(os.getenv("CLICK_LOG_TTL_MINUTES", "15"))
 
 # aws resources
 dynamodb = boto3.resource("dynamodb")
-click_log_table = dynamodb.Table(f"{TABLE_PREFIX}_click_logs")  # type: ignore
+click_log_table = dynamodb.Table(f"{TABLE_PREFIX}_click_logs")
 
 # configs
 kommo_config, google_ads_config = config.load_config()
@@ -47,18 +45,12 @@ def lambda_handler(event, context):
 
     if path == "/update-lead" and method == "POST":
         query_string_params = event.get("queryStringParameters", {})
-        multi_query_string_params = (
-            event.get("multiValueQueryStringParameters", {}) or {}
-        )
+        multi_query_string_params = event.get("multiValueQueryStringParameters", {}) or {}
 
         conversion_type_key = query_string_params.get("conversion_type")
-        conversion_type = GoogleAdsService.ConversionType[
-            conversion_type_key.upper()
-        ]
+        conversion_type = GoogleAdsService.ConversionType[conversion_type_key.upper()]
 
-        is_conversion_adjustment = (
-            query_string_params.get("is_adjustment") == "True"
-        )
+        is_conversion_adjustment = query_string_params.get("is_adjustment") == "True"
         is_manual_import = query_string_params.get("is_manual") == "True"
 
         custom_fields = multi_query_string_params.get("custom_fields", [])
@@ -69,11 +61,7 @@ def lambda_handler(event, context):
                 conversion_type=conversion_type,
             )
 
-        if (
-            custom_fields
-            or conversion_type
-            == GoogleAdsService.ConversionType.MESSAGE_RECEIVED
-        ):
+        if custom_fields or conversion_type == GoogleAdsService.ConversionType.MESSAGE_RECEIVED:
             if is_manual_import:
                 return upload_conversion_handler(
                     event=event,
@@ -87,15 +75,13 @@ def lambda_handler(event, context):
                 custom_fields=custom_fields,
             )
 
-        return upload_conversion_handler(
-            event=event, conversion_type=conversion_type
-        )
+        return upload_conversion_handler(event=event, conversion_type=conversion_type)
 
     return {"statusCode": 404, "message": "Invalid path"}
 
 
 def click_log_handler(event):
-    body = json.loads(event["body"] or {})
+    body = json.loads(event["body"] or "{}")
     gclid, gbraid = body.get("gclid"), body.get("gbraid")
 
     if not (gclid or gbraid):
@@ -120,7 +106,7 @@ def update_lead_handler(conversion_type, event, custom_fields):
         else None
     )
 
-    custom_fields = {key: True for key in custom_fields}
+    custom_fields = dict.fromkeys(custom_fields, True)
 
     return update_lead(
         items=response.get("Items", []) if response else None,
@@ -135,9 +121,7 @@ def update_lead_handler(conversion_type, event, custom_fields):
 
 
 def upload_conversion_handler(event, conversion_type, lead_id=None):
-    lead_id = (
-        extract_incoming_lead_id(event=event) if lead_id is None else lead_id
-    )
+    lead_id = extract_incoming_lead_id(event=event) if lead_id is None else lead_id
 
     try:
         google_ads_service.upload_offline_conversion(
@@ -221,12 +205,8 @@ def run_salesbots_handler():
         starts_at=seven_day_window["starts_at"],
         ends_at=seven_day_window["ends_at"],
     )
-    logger.info(
-        "Retrieved leads that have due tasks next day: %s", next_day_leads
-    )
-    logger.info(
-        "Retrieved leads that have due tasks next week: %s", seven_day_leads
-    )
+    logger.info("Retrieved leads that have due tasks next day: %s", next_day_leads)
+    logger.info("Retrieved leads that have due tasks next week: %s", seven_day_leads)
 
     kommo_service.run_salesbot_on_leads(
         salesbot_id=kommo_config.salesbot_ids.get("next_day_salesbot_id"),
@@ -283,10 +263,7 @@ def update_lead(items, conversion_type, lead_id, custom_fields):
             kommo_service.update_lead(
                 lead_id=lead_id,
                 source=(
-                    "organic"
-                    if conversion_type
-                    is not GoogleAdsService.ConversionType.DISABLED
-                    else None
+                    "organic" if conversion_type is not GoogleAdsService.ConversionType.DISABLED else None
                 ),
                 **custom_fields,
             )
@@ -365,9 +342,7 @@ def parse_kommo_payload(event):
 def extract_incoming_lead_id(event):
     payload = parse_kommo_payload(event)
 
-    return payload.get("leads[add][0][id]") or payload.get(
-        "leads[status][0][id]"
-    )
+    return payload.get("leads[add][0][id]") or payload.get("leads[status][0][id]")
 
 
 def extract_lead_id_from_task_webhook(event):

@@ -1,9 +1,7 @@
-import requests
 import logging
 
-from typing import Any
 from config import KommoConfig
-
+import requests
 
 logger = logging.getLogger(__name__)
 
@@ -20,9 +18,9 @@ class KommoService:
         }
 
     def _build_url(self, endpoint, api_version="v4"):
-        base_url = self.config.base_url.format(
-            subdomain=self.config.subdomain
-        ).replace("v4", f"{api_version}")
+        base_url = self.config.base_url.format(subdomain=self.config.subdomain).replace(
+            "v4", f"{api_version}"
+        )
 
         return base_url + endpoint
 
@@ -46,9 +44,7 @@ class KommoService:
             return response.json()
         except Exception as e:
             logger.error("Request to %s failed. Exception: %s", url, e)
-            raise RuntimeError(
-                f"{method.upper()} request to {endpoint} failed"
-            ) from e
+            raise RuntimeError(f"{method.upper()} request to {endpoint} failed") from e
 
     def _get_contact_field_ids(self):
         return {
@@ -86,14 +82,10 @@ class KommoService:
         for field in contact.get("custom_fields_values", []):
             field_id = field.get("field_id")
             if field_id in contact_field_ids:
-                contact_data[field["field_name"].lower()] = field.get("values")[
-                    0
-                ]["value"]
+                contact_data[field["field_name"].lower()] = field.get("values")[0]["value"]
         return contact_data
 
-    def _get_lead_ids_by_pipeline(
-        self, pipeline_id, stage_id, starts_at, ends_at
-    ):
+    def _get_lead_ids_by_pipeline(self, pipeline_id, stage_id, starts_at, ends_at):
         """Returns a filtered list based on pipeline id that contains lead ids.
 
         Args:
@@ -117,12 +109,7 @@ class KommoService:
         if not raw_filtered_leads or "_embedded" not in raw_filtered_leads:
             return []
 
-        return list(
-            map(
-                lambda lead: lead["id"],
-                raw_filtered_leads["_embedded"]["leads"],
-            )
-        )
+        return [lead["id"] for lead in raw_filtered_leads["_embedded"]["leads"]]
 
     def run_salesbot_on_leads(self, salesbot_id, lead_ids):
         """Executes salesbot on each lead.
@@ -177,7 +164,7 @@ class KommoService:
         return self._request("GET", f"/leads/unsorted/{lead_id}", params=params)
 
     def get_contact_info(self, lead_id):
-        """Retrives email and phone values using the lead id.
+        """Retrieves email and phone values using the lead id.
 
         Args:
             lead_id(int): Kommo lead id.
@@ -192,14 +179,7 @@ class KommoService:
         return self._get_contact_data(contact_id=contact_id)
 
     def update_lead(
-        self,
-        lead_id,
-        source,
-        gclid=None,
-        gbraid=None,
-        page_path="/",
-        appointment_time=None,
-        **kwargs,
+        self, lead_id, source, gclid=None, gbraid=None, page_path="/", appointment_time=None, **kwargs
     ):
         """Updates Kommo lead entities custom fields."""
         lead = self.get_lead_by_id(lead_id)
@@ -209,9 +189,7 @@ class KommoService:
             "gclid": gclid,
             "gbraid": gbraid,
             "page_path": page_path,
-            "appointment_time": (
-                lead["closest_task_at"] if appointment_time else None
-            ),
+            "appointment_time": (lead["closest_task_at"] if appointment_time else None),
         }
 
         custom_fields_values = [

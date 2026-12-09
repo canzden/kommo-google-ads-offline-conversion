@@ -67,24 +67,20 @@ def load_config():
         os.getenv("KOMMO_BASE_PIPELINE_ID"),
         os.getenv("KOMMO_APPOINTMENT_STAGE_ID"),
         field_ids={
-            "source": int(os.getenv("KOMMO_SOURCE_FIELD_ID")),
-            "gclid": int(os.getenv("KOMMO_GCLID_FIELD_ID")),
-            "gbraid": int(os.getenv("KOMMO_GBRAID_FIELD_ID")),
-            "page_path": int(os.getenv("KOMMO_PAGEPATH_FIELD_ID")),
-            "conversion_value": int(
-                os.getenv("KOMMO_CONVERSION_VALUE_FIELD_ID")
-            ),
-            "currency_code": int(os.getenv("KOMMO_CURRENCY_CODE_FIELD_ID")),
-            "conversion_time": int(os.getenv("KOMMO_CONVERSION_TIME_FIELD_ID")),
-            "phone": int(os.getenv("KOMMO_PHONE_FIELD_ID")),
-            "email": int(os.getenv("KOMMO_EMAIL_FIELD_ID")),
-            "appointment_time": int(
-                os.getenv("KOMMO_APPOINTMENT_TIME_FIELD_ID")
-            ),
+            "source": int(os.environ["KOMMO_SOURCE_FIELD_ID"]),
+            "gclid": int(os.environ["KOMMO_GCLID_FIELD_ID"]),
+            "gbraid": int(os.environ["KOMMO_GBRAID_FIELD_ID"]),
+            "page_path": int(os.environ["KOMMO_PAGEPATH_FIELD_ID"]),
+            "conversion_value": int(os.environ["KOMMO_CONVERSION_VALUE_FIELD_ID"]),
+            "currency_code": int(os.environ["KOMMO_CURRENCY_CODE_FIELD_ID"]),
+            "conversion_time": int(os.environ["KOMMO_CONVERSION_TIME_FIELD_ID"]),
+            "phone": int(os.environ["KOMMO_PHONE_FIELD_ID"]),
+            "email": int(os.environ["KOMMO_EMAIL_FIELD_ID"]),
+            "appointment_time": int(os.environ["KOMMO_APPOINTMENT_TIME_FIELD_ID"]),
         },
         salesbot_ids={
-            "next_day_salesbot_id": int(os.getenv("KOMMO_1DAY_SALESBOT_ID")),
-            "seven_day_salesbot_id": int(os.getenv("KOMMO_7DAY_SALESBOT_ID")),
+            "next_day_salesbot_id": int(os.environ["KOMMO_1DAY_SALESBOT_ID"]),
+            "seven_day_salesbot_id": int(os.environ["KOMMO_7DAY_SALESBOT_ID"]),
         },
     )
 
@@ -96,15 +92,9 @@ def load_config():
         os.getenv("GOOGLE_ADS_JSON_KEY_FILE_PATH"),
         os.getenv("GOOGLE_ADS_USE_PROTO_PLUS"),
         conversion_action_ids={
-            "kommo_message_received": os.getenv(
-                "GOOGLE_ADS_MESSAGE_RECEIVED_CONVERSION_ACTION_ID"
-            ),
-            "appointment_made": os.getenv(
-                "GOOGLE_ADS_APPOINTMENT_MADE_CONVERSION_ACTION_ID"
-            ),
-            "converted_lead": os.getenv(
-                "GOOGLE_ADS_CONVERTED_LEAD_CONVERSION_ACTION_ID"
-            ),
+            "kommo_message_received": os.getenv("GOOGLE_ADS_MESSAGE_RECEIVED_CONVERSION_ACTION_ID"),
+            "appointment_made": os.getenv("GOOGLE_ADS_APPOINTMENT_MADE_CONVERSION_ACTION_ID"),
+            "converted_lead": os.getenv("GOOGLE_ADS_CONVERTED_LEAD_CONVERSION_ACTION_ID"),
         },
     )
 

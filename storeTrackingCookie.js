@@ -12,7 +12,7 @@
     var params = new URLSearchParams(window.location.search)
     var gclid = params.get("gclid");
     var gbraid = params.get("gbraid");
-    
+
     if (gclid) setTrackingCookie('_ads_gclid', gclid, 90);
     if (gbraid) setTrackingCookie('_ads_gbraid', gbraid, 90);
 })();

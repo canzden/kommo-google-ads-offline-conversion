@@ -1,11 +1,11 @@
+from datetime import datetime, timedelta, timezone
+from enum import Enum
 import hashlib
 import logging
 import re
 import threading
 
 from config import GoogleAdsConfig
-from datetime import datetime, timedelta, timezone
-from enum import Enum
 from google.ads.googleads.client import GoogleAdsClient
 
 # logger
@@ -19,7 +19,7 @@ class GoogleAdsService:
         """Supported offline conversion types used in Google Ads
 
         Keys map to specific conversion actions configured in
-        Google Ads UI. Enum values are used to retrive the
+        Google Ads UI. Enum values are used to retrieve the
         corresponding conversion_action_id from the config.
         """
 
@@ -78,30 +78,19 @@ class GoogleAdsService:
         """
         logger.info("Received raw lead %s", raw_lead)
         try:
-
             client = self._get_client()
 
             client_customer_id = self.config.client_customer_id
-            conversion_action_id = self.config.conversion_action_ids.get(
-                conversion_type.conversion_name
+            conversion_action_id = self.config.conversion_action_ids.get(conversion_type.conversion_name)
+
+            click_conversion = self._create_click_conversion(client, raw_lead, conversion_type)
+
+            conversion_action_service = client.get_service("ConversionActionService")
+            click_conversion.conversion_action = conversion_action_service.conversion_action_path(
+                client_customer_id, conversion_action_id
             )
 
-            click_conversion = self._create_click_conversion(
-                client, raw_lead, conversion_type
-            )
-
-            conversion_action_service = client.get_service(
-                "ConversionActionService"
-            )
-            click_conversion.conversion_action = (
-                conversion_action_service.conversion_action_path(
-                    client_customer_id, conversion_action_id
-                )
-            )
-
-            conversion_upload_service = client.get_service(
-                "ConversionUploadService"
-            )
+            conversion_upload_service = client.get_service("ConversionUploadService")
 
             res = conversion_upload_service.upload_click_conversions(
                 customer_id=client_customer_id,
@@ -111,7 +100,7 @@ class GoogleAdsService:
             logger.info("Google Ads response: %s", res)
             return res
         except Exception as e:
-            logger.info("exception occured %s", e)
+            logger.info("exception occurred %s", e)
             raise
 
     def upload_offline_conversion_adjustment(self, conversion_type, lead_id):
@@ -129,30 +118,19 @@ class GoogleAdsService:
         """
         logger.info("Received lead id %s", lead_id)
         try:
-
             client = self._get_client()
 
             client_customer_id = self.config.client_customer_id
-            conversion_action_id = self.config.conversion_action_ids.get(
-                conversion_type.conversion_name
-            )
+            conversion_action_id = self.config.conversion_action_ids.get(conversion_type.conversion_name)
 
-            conversion_adjustment_type_enum = (
-                client.enums.ConversionAdjustmentTypeEnum
-            )
-            conversion_adjustment_type = conversion_adjustment_type_enum[
-                "RETRACTION"
-            ]
+            conversion_adjustment_type_enum = client.enums.ConversionAdjustmentTypeEnum
+            conversion_adjustment_type = conversion_adjustment_type_enum["RETRACTION"]
 
             conversion_adjustment = client.get_type("ConversionAdjustment")
 
-            conversion_action_service = client.get_service(
-                "ConversionActionService"
-            )
-            conversion_adjustment.conversion_action = (
-                conversion_action_service.conversion_action_path(
-                    client_customer_id, conversion_action_id
-                )
+            conversion_action_service = client.get_service("ConversionActionService")
+            conversion_adjustment.conversion_action = conversion_action_service.conversion_action_path(
+                client_customer_id, conversion_action_id
             )
 
             conversion_adjustment.adjustment_type = conversion_adjustment_type
@@ -162,17 +140,11 @@ class GoogleAdsService:
 
             conversion_adjustment.order_id = f"order_{lead_id}"
 
-            conversion_adjustment_upload_service = client.get_service(
-                "ConversionAdjustmentUploadService"
-            )
-            conversion_adjustment_request = client.get_type(
-                "UploadConversionAdjustmentsRequest"
-            )
+            conversion_adjustment_upload_service = client.get_service("ConversionAdjustmentUploadService")
+            conversion_adjustment_request = client.get_type("UploadConversionAdjustmentsRequest")
 
             conversion_adjustment_request.customer_id = client_customer_id
-            conversion_adjustment_request.conversion_adjustments.append(
-                conversion_adjustment
-            )
+            conversion_adjustment_request.conversion_adjustments.append(conversion_adjustment)
             conversion_adjustment_request.partial_failure = True
 
             res = conversion_adjustment_upload_service.upload_conversion_adjustments(
@@ -182,7 +154,7 @@ class GoogleAdsService:
             logger.info("Google Ads response: %s", res)
             return res
         except Exception as e:
-            logger.info("exception occured %s", e)
+            logger.info("exception occurred %s", e)
             raise
 
     def _create_click_conversion(self, client, raw_lead, conversion_type):
@@ -197,14 +169,10 @@ class GoogleAdsService:
         """
         click_conversion = client.get_type("ClickConversion")
         click_conversion.conversion_date_time = self._format_time(
-            raw_lead.get(
-                "conversion_date_time", datetime.now(timezone.utc).timestamp()
-            )
+            raw_lead.get("conversion_date_time", datetime.now(timezone.utc).timestamp())
         )
         click_conversion.conversion_value = float(
-            raw_lead.get(
-                "conversion_value", conversion_type.default_conversion_value
-            )
+            raw_lead.get("conversion_value", conversion_type.default_conversion_value)
         )
         click_conversion.currency_code = raw_lead.get("currency_code", "USD")
 
@@ -227,12 +195,8 @@ class GoogleAdsService:
                 click_conversion=click_conversion,
             )
 
-        click_conversion.consent.ad_user_data = (
-            client.enums.ConsentStatusEnum.GRANTED
-        )
-        click_conversion.consent.ad_personalization = (
-            client.enums.ConsentStatusEnum.GRANTED
-        )
+        click_conversion.consent.ad_user_data = client.enums.ConsentStatusEnum.GRANTED
+        click_conversion.consent.ad_personalization = client.enums.ConsentStatusEnum.GRANTED
 
         return click_conversion
 
@@ -246,24 +210,14 @@ class GoogleAdsService:
         """
         if raw_lead.get("email"):
             email_identifier = client.get_type("UserIdentifier")
-            email_identifier.hashed_email = (
-                self._normalize_and_hash_email_address(
-                    raw_lead["email"].lower()
-                )
-            )
-            email_identifier.user_identifier_source = (
-                client.enums.UserIdentifierSourceEnum.FIRST_PARTY
-            )
+            email_identifier.hashed_email = self._normalize_and_hash_email_address(raw_lead["email"].lower())
+            email_identifier.user_identifier_source = client.enums.UserIdentifierSourceEnum.FIRST_PARTY
             click_conversion.user_identifiers.append(email_identifier)
 
         if raw_lead.get("phone"):
             phone_identifier = client.get_type("UserIdentifier")
-            phone_identifier.hashed_phone_number = self._normalize_and_hash(
-                raw_lead["phone"]
-            )
-            phone_identifier.user_identifier_source = (
-                client.enums.UserIdentifierSourceEnum.FIRST_PARTY
-            )
+            phone_identifier.hashed_phone_number = self._normalize_and_hash(raw_lead["phone"])
+            phone_identifier.user_identifier_source = client.enums.UserIdentifierSourceEnum.FIRST_PARTY
             click_conversion.user_identifiers.append(phone_identifier)
 
     def _normalize_and_hash_email_address(self, email_address):
