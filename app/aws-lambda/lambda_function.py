@@ -127,7 +127,7 @@ def update_lead_handler(conversion_type, event, custom_fields):
         conversion_type=conversion_type,
         lead_id=(
             extract_lead_id_from_task_webhook(event)
-            if custom_fields.get("task")
+            if custom_fields.get("appointment_time")
             else extract_incoming_lead_id(event)
         ),
         custom_fields=custom_fields,
