@@ -1,6 +1,5 @@
 import requests
 import logging
-import logic
 
 from typing import Any
 from config import KommoConfig
@@ -200,7 +199,7 @@ class KommoService:
         gbraid=None,
         page_path="/",
         appointment_time=None,
-        country_field=None,
+        **kwargs,
     ):
         """Updates Kommo lead entities custom fields."""
         lead = self.get_lead_by_id(lead_id)
@@ -212,13 +211,6 @@ class KommoService:
             "page_path": page_path,
             "appointment_time": (
                 lead["closest_task_at"] if appointment_time else None
-            ),
-            "country": (
-                logic.CountryDetector.detect_country(
-                    self._get_contact_data(lead_id).get("phone", "")
-                )
-                if country_field
-                else None
             ),
         }
 
