@@ -22,14 +22,17 @@
     var gclid = params.get("gclid");
     var gbraid = params.get("gbraid");
 
-    var cookies = getCookies(['_ads_gclid', '_ads_gbraid'])
-
-    if ((!gclid && !gbraid) || Object.keys(cookies).length == 0) return;
+    if (!gclid && !gbraid) {
+        var cookies = getCookies(['_ads_gclid', '_ads_gbraid']);
+        gclid = cookies['_ads_gclid'];
+        gbraid = cookies['_ads_gbraid'];
+    }
+    if (!gclid && !gbraid) return;
 
     var payload = JSON.stringify({
-        gclid: gclid || cookies['_ads_gclid'],
-        gbraid: gbraid || cookies['_ads_gbraid'],
-        pagePath: window.location.pathname
+        gclid: gclid,
+        gbraid: gbraid,
+        page_path: window.location.pathname
     });
     var blob = new Blob([payload], {type: "text/plain"});
 

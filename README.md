@@ -4,7 +4,7 @@ Simple yet production-ready AWS Lambda stack that syncs **Google Ads identifiers
 ## How it works?
 ![flow-diagram](/assets/flow-diagram.png)
 1. **Track outbound WhatsApp clicks**
-- `logOutboundClick` captures click identifiers from the URL and sends the tracking data to the `/outbound-click-logs` endpoint.
+- `logOutboundClick` uses click identifiers from the current URL or, when absent, the stored ad cookies. It sends the identifiers and the clicked page’s path (`page_path`) to the `/outbound-click-logs` endpoint.
 2. **AWS Lambda**
 - Stores click logs to DynamoDB with specified TTL
 - Matches incoming WhatsApp messages with click logs

@@ -226,7 +226,7 @@ def persist_clicklog_to_db(event):
         click_log_table.put_item(
             Item={
                 "pk": "click",
-                "page_path": event.get("page_path"),
+                "page_path": event.get("page_path", event.get("pagePath")),
                 "gclid": event.get("gclid"),
                 "gbraid": event.get("gbraid"),
                 "created_at": int(created_at.timestamp()),
