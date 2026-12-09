@@ -20,20 +20,31 @@ Simple yet production-ready AWS Lambda stack that syncs **Google Ads identifiers
 
 ## Usage
 ### Prerequisites
-- Docker
+- Docker and uv
 - AWS Lambda & API Gateway & DynamoDB
 - Kommo API access
 - Google Ads API **Basic Level** access
+### Local development
+
+```sh
+uv sync --locked
+uv run pre-commit install
+uv run pre-commit run --all-files
+```
+
+Runtime dependencies are declared in `pyproject.toml`. Commit `uv.lock` with dependency changes. The Lambda build installs only locked runtime dependencies.
+
 ### Build and Package the app
 ```sh
 chmod +x build.sh
-./build.sh # produces ~70mb artifact
+./build.sh # builds package.zip
 ```
+
 ### Deployment
-- Deploy the application via S3 upload as specified in [AWS Lambda Python Deployment Docs](https://docs.aws.amazon.com/lambda/latest/dg/python-package.html) 
-- Configure the environment variables in `.env.example` using AWS Secret Manager or Lambda environment variable configuration. 
+- Deploy the application via S3 upload as specified in [AWS Lambda Python Deployment Docs](https://docs.aws.amazon.com/lambda/latest/dg/python-package.html)
+- Configure the environment variables in `.env.example` using AWS Secret Manager or Lambda environment variable configuration.
 - Wire the endpoints `/outbound-click-logs` and `update-lead?conversion_type=GoogleAdsService.ConversionType` to Lambda function.
-- Embed `outboundClickLog.js` into  your website using **Google Tag Manager**(recommended) or attach it to WhatsApp buttons wtih event listeners.
+- Embed `outboundClickLog.js` into  your website using **Google Tag Manager**(recommended) or attach it to WhatsApp buttons with event listeners.
 
 ## License
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.

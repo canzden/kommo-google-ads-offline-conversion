@@ -1,2 +1,60 @@
-[tool.black]
-line-length = 80
+[project]
+name = "kommo-google-ads-offline-conversion"
+version = "0.1.0"
+description = "Upload offline conversions from Kommo to Google Ads"
+readme = "README.md"
+authors = [{ name = "Can Özden", email = "ademcanozden@gmail.com" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "boto3==1.39.15",
+    "google-ads==35.1.0",
+    "requests>=2.33.0,<3",
+]
+
+[dependency-groups]
+dev = ["pre-commit>=4.5.1", "ruff==0.15.10", "ty>=0.0.31"]
+test = ["pytest>=8.0"]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "test"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["build", "data", "logs", "__pycache__", ".pytest_cache", ".venv", "node_modules", ".git"]
+
+[tool.ruff.format]
+quote-style = "preserve"
+
+[tool.ruff.lint]
+extend-select = [
+    "I",
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "C",  # flake8-comprehensions
+    "B",  # flake8-bugbear
+]
+ignore = [
+    "B008",  # do not perform function calls in argument defaults
+    "C901",  # complexity
+]
+
+fixable = ["A", "B", "C", "D", "E", "F", "I"]
+unfixable = []
+
+# Allow unused variables when underscore-prefixed.
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+force-sort-within-sections = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["app"]
+addopts = ["--strict-config", "--strict-markers", "-ra"]
+
+[tool.ty.environment]
+extra-paths = ["app"]
