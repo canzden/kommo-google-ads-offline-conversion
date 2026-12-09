@@ -30,7 +30,7 @@ docker run --rm \
 
 # package application as it is specified in aws docs
 echo "Packaging the app source code as flat dir structure inside package"
-cd package && zip -r ../package.zip . && cd -
+cd package && zip -r ../package.zip . -x '*.pyc' && cd -
 zip -r package.zip google-ads-credentials.json
 cd app/aws-lambda && zip -r ../../package.zip lambda_function.py && cd -
 cd app/ && zip -r ../package.zip . -x aws-lambda/* && cd - # exclude lambda_function to avoid duplication and namespace conflict

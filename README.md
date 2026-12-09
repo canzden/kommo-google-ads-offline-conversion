@@ -14,6 +14,7 @@ Simple yet production-ready AWS Lambda stack that syncs **Google Ads identifiers
 - Retrieves leads and associated contacts
 - Updates custom fields
 4. **Google Ads API Service**
+- Uses Google Ads API v26 for uploads and retractions (Python SDK 35.1.0).
 - Hashes user identifiers (email/phone)
 - Uploads offline conversions using the proper conversion action
 

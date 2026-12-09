@@ -59,7 +59,7 @@ class GoogleAdsService:
             with self._lock:
                 if not self._client:
                     self._client = GoogleAdsClient.load_from_dict(
-                        self.config.get_config_dict()
+                        self.config.get_config_dict(), version="v26"
                     )
         return self._client
 
